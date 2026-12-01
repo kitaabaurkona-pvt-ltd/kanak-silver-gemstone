@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, ZoomIn } from "lucide-react";
 import type { Product } from "@/lib/types";
 import ProductImage from "./ProductImage";
 
@@ -9,9 +10,17 @@ const LABELS = ["Front", "Close-up", "Studio", "Gift box"];
 
 export default function Gallery({ p }: { p: Product }) {
   const [active, setActive] = useState(0);
+  const [dir, setDir] = useState<1 | -1>(1);
   const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
   const strip = useRef<HTMLDivElement>(null);
   const views = p.images.length > 1 ? p.images.map((_, i) => i) : VIEWS;
+  const n = views.length;
+
+  const show = (i: number) => {
+    const next = (i + n) % n;
+    setDir(next > active || (active === n - 1 && next === 0) ? 1 : -1);
+    setActive(next);
+  };
 
   return (
     <div className="lg:sticky lg:top-[130px]">
@@ -30,7 +39,7 @@ export default function Gallery({ p }: { p: Product }) {
         </div>
         <div className="mt-3 flex justify-center gap-1.5">
           {views.map((v, i) => (
-            <span key={v} className={`h-1.5 rounded-full transition-all ${i === active ? "w-6 bg-ink" : "w-1.5 bg-line"}`} />
+            <span key={v} className={`h-1.5 rounded-full transition-all duration-300 ${i === active ? "w-7 bg-gradient-to-r from-kanak to-ruby" : "w-1.5 bg-line"}`} />
           ))}
         </div>
       </div>
@@ -41,30 +50,49 @@ export default function Gallery({ p }: { p: Product }) {
           {views.map((v, i) => (
             <button
               key={v}
-              onMouseEnter={() => setActive(i)}
-              onClick={() => setActive(i)}
-              className={`aspect-square overflow-hidden rounded-lg ring-offset-2 transition ${i === active ? "ring-2 ring-ink" : "ring-1 ring-line hover:ring-ink/40"}`}
+              onMouseEnter={() => show(i)}
+              onClick={() => show(i)}
+              className={`group rounded-xl p-[2px] transition duration-300 ${i === active ? "bg-gradient-to-br from-kanak via-ruby to-amethyst shadow-md" : "bg-line hover:bg-kanak-light"}`}
               aria-label={`Show ${LABELS[i] ?? `image ${i + 1}`}`}
             >
-              <ProductImage p={p} view={v} sizes="84px" />
+              <div className="aspect-square overflow-hidden rounded-[10px] bg-white">
+                <div className="h-full w-full transition-transform duration-500 group-hover:scale-110">
+                  <ProductImage p={p} view={v} sizes="84px" />
+                </div>
+              </div>
             </button>
           ))}
         </div>
-        <div
-          className="relative aspect-square cursor-zoom-in overflow-hidden rounded-2xl"
-          onMouseMove={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
-          }}
-          onMouseLeave={() => setZoom(null)}
-        >
+        <div className="relative">
+          <div className="pointer-events-none absolute -inset-4 rounded-[2rem] opacity-40 blur-2xl" style={{ background: `radial-gradient(circle at 30% 30%, ${p.gemColor}, transparent 60%), radial-gradient(circle at 80% 80%, #B8893B66, transparent 55%)` }} />
           <div
-            className="h-full w-full transition-transform duration-200"
-            style={zoom ? { transform: "scale(1.9)", transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined}
+            className="group relative aspect-square cursor-zoom-in overflow-hidden rounded-2xl shadow-[0_20px_60px_-25px_rgba(27,31,59,0.45)]"
+            onMouseMove={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
+            }}
+            onMouseLeave={() => setZoom(null)}
           >
-            <ProductImage p={p} view={views[active]} priority sizes="(max-width: 1024px) 60vw, 640px" />
+            <div key={active} className="h-full w-full" style={{ animation: `${dir > 0 ? "gallery-in-right" : "gallery-in-left"} 0.5s cubic-bezier(0.2,0.7,0.2,1) both` }}>
+              <div className="h-full w-full transition-transform duration-200" style={zoom ? { transform: "scale(1.9)", transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined}>
+                <ProductImage p={p} view={views[active]} priority sizes="(max-width: 1024px) 60vw, 640px" />
+              </div>
+            </div>
+            <button onClick={() => show(active - 1)} className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 opacity-0 shadow-md backdrop-blur transition group-hover:opacity-100 hover:scale-110" aria-label="Previous image">
+              <ChevronLeft size={18} />
+            </button>
+            <button onClick={() => show(active + 1)} className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 opacity-0 shadow-md backdrop-blur transition group-hover:opacity-100 hover:scale-110" aria-label="Next image">
+              <ChevronRight size={18} />
+            </button>
+            {!zoom && (
+              <span className="absolute bottom-3 right-3 flex items-center gap-1 rounded-full bg-white/85 px-3 py-1 text-[11px] font-medium backdrop-blur">
+                <ZoomIn size={12} /> Hover to zoom
+              </span>
+            )}
+            <span className="absolute bottom-3 left-3 rounded-full bg-ink/70 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur">
+              {active + 1} / {n}
+            </span>
           </div>
-          {!zoom && <span className="absolute bottom-3 right-3 rounded-full bg-white/85 px-3 py-1 text-[11px] font-medium">Hover to zoom</span>}
         </div>
       </div>
     </div>

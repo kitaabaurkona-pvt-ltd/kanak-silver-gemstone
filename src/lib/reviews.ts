@@ -22,14 +22,14 @@ function hash(s: string) {
 export function reviewsFor(p: Product, count = 6): Review[] {
   const h = hash(p.id);
   return Array.from({ length: count }, (_, i) => {
-    const k = (h >> (i % 24)) + i * 7;
+    const k = ((h >>> (i % 24)) + i * 7) >>> 0;
     const d = new Date(Date.UTC(2026, 10, 25) - ((k % 120) + i * 9) * 86400000);
     return {
       id: `${p.id}-r${i}`,
       author: NAMES[k % NAMES.length],
-      city: CITIES[(k >> 3) % CITIES.length],
-      rating: i === 4 ? 4 : 5 - ((k >> 5) % 4 === 0 ? 1 : 0),
-      title: TITLES[(k >> 2) % TITLES.length],
+      city: CITIES[(k >>> 3) % CITIES.length],
+      rating: i === 4 ? 4 : 5 - ((k >>> 5) % 4 === 0 ? 1 : 0),
+      title: TITLES[(k >>> 2) % TITLES.length],
       body: BODIES[(k + i) % BODIES.length],
       date: d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }),
       verified: true,

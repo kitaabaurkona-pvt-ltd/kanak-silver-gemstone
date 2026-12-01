@@ -3,11 +3,19 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BadgeCheck, Check, Copy, Gem, Heart, RefreshCcw, Ruler, Share2, ShieldCheck, Star, Tag, Truck, X } from "lucide-react";
+import { BadgeCheck, Check, Copy, Gem, Heart, RefreshCcw, Ruler, Share2, ShieldCheck, ShoppingBag, Star, Tag, Truck, X } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { COUPONS } from "@/lib/site";
 import { deliveryEstimate, discountPct, inr } from "@/lib/format";
 import { snap, useHydrated, useShop } from "@/store/shop";
+
+const BADGE_STYLE: Record<string, string> = {
+  Bestseller: "bg-gradient-to-r from-kanak-light to-[#f7e7c4] text-kanak-dark",
+  New: "bg-gradient-to-r from-sapphire to-amethyst text-white",
+  "Natural Gemstone": "bg-gradient-to-r from-jade to-topaz text-white",
+  "Few left": "bg-gradient-to-r from-ruby to-rose text-white",
+};
+const OFFER_TINTS = ["from-butter to-peach", "from-lilac to-sky", "from-mint to-butter"];
 
 export default function BuyBox({ p }: { p: Product }) {
   const router = useRouter();
@@ -24,6 +32,7 @@ export default function BuyBox({ p }: { p: Product }) {
   const [pinChecked, setPinChecked] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [guide, setGuide] = useState(false);
+  const [added, setAdded] = useState(0);
   const off = discountPct(p.price, p.mrp);
 
   useEffect(() => {
@@ -43,6 +52,8 @@ export default function BuyBox({ p }: { p: Product }) {
       return;
     }
     add(snap(p), size ?? undefined);
+    setAdded((n) => n + 1);
+    setTimeout(() => setAdded((n) => Math.max(0, n - 1)), 1600);
     if (buyNow) {
       useShop.getState().setCartOpen(false);
       router.push("/checkout");
@@ -50,17 +61,17 @@ export default function BuyBox({ p }: { p: Product }) {
   };
 
   return (
-    <div>
+    <div className="slide-in">
       <div className="flex flex-wrap gap-2">
         {p.badges.map((b) => (
-          <span key={b} className="rounded-md bg-sand px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-kanak-dark">
+          <span key={b} className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${BADGE_STYLE[b] ?? "bg-sand text-kanak-dark"}`}>
             {b}
           </span>
         ))}
       </div>
       <h1 className="mt-3 font-display text-3xl font-semibold leading-tight md:text-4xl">{p.name}</h1>
       <div className="mt-2 flex items-center gap-3 text-sm">
-        <a href="#reviews" className="flex items-center gap-1 rounded-md bg-emerald px-2 py-0.5 text-xs font-bold text-white">
+        <a href="#reviews" className="flex items-center gap-1 rounded-md bg-gradient-to-r from-jade to-emerald px-2 py-0.5 text-xs font-bold text-white shadow-sm">
           {p.rating} <Star size={11} className="fill-white" />
         </a>
         <a href="#reviews" className="text-muted underline-offset-2 hover:underline">
@@ -71,16 +82,16 @@ export default function BuyBox({ p }: { p: Product }) {
       </div>
 
       <div className="mt-5 flex flex-wrap items-baseline gap-x-3">
-        <span className="text-3xl font-bold">{inr(p.price)}</span>
+        <span className="text-4xl font-bold tracking-tight">{inr(p.price)}</span>
         <span className="text-lg text-muted line-through">{inr(p.mrp)}</span>
-        {off > 0 && <span className="rounded-md bg-rose/10 px-2 py-0.5 text-sm font-bold text-rose">{off}% OFF</span>}
+        {off > 0 && <span className="animate-pop rounded-full bg-gradient-to-r from-ruby to-rose px-3 py-1 text-xs font-bold text-white shadow-md">{off}% OFF</span>}
       </div>
       <p className="mt-1 text-xs text-muted">MRP inclusive of all taxes</p>
 
       {best && (
-        <div className="mt-4 flex items-center gap-2 rounded-lg border border-dashed border-emerald/50 bg-emerald/5 px-3 py-2 text-sm">
-          <Tag size={16} className="text-emerald" />
-          Get it for <b className="text-emerald">{inr(best.price)}</b> with code <b>{best.c.code}</b>
+        <div className="mt-4 flex items-center gap-2 rounded-xl border border-jade/20 bg-gradient-to-r from-mint to-sky px-3 py-2.5 text-sm">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-jade text-white"><Tag size={14} /></span>
+          Get it for <b className="text-jade">{inr(best.price)}</b> with code <b>{best.c.code}</b>
         </div>
       )}
 
@@ -104,35 +115,53 @@ export default function BuyBox({ p }: { p: Product }) {
                   setSize(s);
                   setSizeErr(false);
                 }}
-                className={`min-w-11 rounded-lg border px-3 py-2 text-sm font-medium transition ${size === s ? "border-ink bg-ink text-white" : "border-line hover:border-ink"}`}
+                className={`min-w-11 rounded-lg border px-3 py-2 text-sm font-medium transition ${size === s ? "scale-105 border-transparent bg-gradient-to-br from-ink to-amethyst text-white shadow-md" : "border-line bg-white hover:-translate-y-0.5 hover:border-kanak hover:text-kanak-dark"}`}
               >
                 {s}
               </button>
             ))}
           </div>
-          {sizeErr && <p className="mt-2 text-xs font-semibold text-rose">Please select a size to continue.</p>}
+          {sizeErr && <p className="mt-2 animate-pop text-xs font-semibold text-ruby">Please select a size to continue.</p>}
           {p.category === "rings" && <p className="mt-2 text-xs text-muted">Not sure? Choose your usual size. Free size exchange within 30 days.</p>}
         </div>
       )}
 
       {/* CTAs */}
       <div className="mt-6 flex gap-3">
-        <button onClick={() => doAdd(false)} className="btn-outline flex-1 py-3.5">
-          Add to Cart
+        <button
+          onClick={() => doAdd(false)}
+          className={`shine flex flex-1 items-center justify-center gap-2 rounded-lg border-[1.5px] py-3.5 font-semibold transition-all duration-300 active:scale-[0.98] ${added ? "border-transparent bg-gradient-to-r from-jade to-emerald text-white" : "border-ink hover:bg-ink hover:text-white"}`}
+        >
+          {added ? (
+            <span key={added} className="flex animate-pop items-center gap-2">
+              <Check size={18} /> Added to cart
+            </span>
+          ) : (
+            <>
+              <ShoppingBag size={18} /> Add to Cart
+            </>
+          )}
         </button>
-        <button onClick={() => doAdd(true)} className="btn-primary flex-1 py-3.5">
+        <button onClick={() => doAdd(true)} className="shine flex-1 rounded-lg bg-gradient-to-r from-ink via-ink-2 to-amethyst py-3.5 font-semibold text-white shadow-lg shadow-amethyst/20 transition hover:shadow-xl hover:shadow-amethyst/30 active:scale-[0.98]">
           Buy Now
         </button>
-        <button onClick={() => toggleWish(snap(p))} className="flex w-14 items-center justify-center rounded-lg border border-line hover:border-ink" aria-label="Wishlist">
-          <Heart size={20} className={hydrated && wished ? "fill-rose text-rose" : ""} />
+        <button onClick={() => toggleWish(snap(p))} className={`flex w-14 items-center justify-center rounded-lg border transition ${hydrated && wished ? "border-ruby/30 bg-ruby/5" : "border-line hover:border-ruby/40 hover:bg-ruby/5"}`} aria-label="Wishlist">
+          <Heart key={String(hydrated && wished)} size={20} className={hydrated && wished ? "animate-pop fill-ruby text-ruby" : ""} />
         </button>
       </div>
-      {p.stock <= 5 && <p className="mt-2 text-xs font-semibold text-rose">Hurry! Only {p.stock} left in stock.</p>}
+      {p.stock <= 5 && (
+        <div className="mt-3">
+          <p className="text-xs font-semibold text-ruby">Hurry! Only {p.stock} left in stock.</p>
+          <div className="mt-1.5 h-1.5 w-48 overflow-hidden rounded-full bg-ruby/10">
+            <div className="h-full rounded-full bg-gradient-to-r from-ruby to-kanak" style={{ width: `${p.stock * 15}%` }} />
+          </div>
+        </div>
+      )}
 
       {/* Delivery */}
-      <div className="mt-6 rounded-xl border border-line p-4">
+      <div className="mt-6 rounded-xl bg-gradient-to-br from-sky/70 via-white to-lilac/60 p-4 ring-1 ring-sapphire/10">
         <p className="flex items-center gap-2 text-sm font-semibold">
-          <Truck size={18} className="text-kanak-dark" /> Check delivery date
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-sapphire to-topaz text-white"><Truck size={16} /></span> Check delivery date
         </p>
         <form
           onSubmit={(e) => {
@@ -145,11 +174,11 @@ export default function BuyBox({ p }: { p: Product }) {
           className="mt-3 flex gap-2"
         >
           <input value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} maxLength={6} inputMode="numeric" placeholder={hydrated && savedPin ? savedPin : "Enter 6-digit pincode"} className="input-k" />
-          <button className="rounded-lg px-4 text-sm font-bold text-kanak-dark hover:bg-sand">Check</button>
+          <button className="rounded-lg bg-sapphire px-4 text-sm font-bold text-white transition hover:bg-ink">Check</button>
         </form>
         {pinToShow &&
           (est ? (
-            <ul className="mt-3 space-y-1.5 text-sm">
+            <ul key={pinToShow} className="slide-in mt-3 space-y-1.5 text-sm">
               <li className="flex items-center gap-2">
                 <Check size={16} className="text-emerald" /> Delivery by <b>{est.date}</b> {est.express && <span className="rounded bg-kanak/10 px-1.5 text-[10px] font-bold text-kanak-dark">EXPRESS</span>}
               </li>
@@ -169,8 +198,10 @@ export default function BuyBox({ p }: { p: Product }) {
       <div className="mt-5">
         <p className="mb-2 text-sm font-semibold">Available offers</p>
         <div className="space-y-2">
-          {COUPONS.map((c) => (
-            <div key={c.code} className="flex items-center justify-between rounded-lg bg-ivory px-3 py-2.5">
+          {COUPONS.map((c, i) => (
+            <div key={c.code} className={`relative flex items-center justify-between overflow-hidden rounded-xl bg-gradient-to-r px-4 py-3 ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:shadow-md ${OFFER_TINTS[i % OFFER_TINTS.length]}`}>
+              <span className="absolute -left-2 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-white" />
+              <span className="absolute -right-2 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-white" />
               <div>
                 <p className="text-sm font-semibold">{c.title}</p>
                 <p className="text-xs text-muted">{c.detail}</p>
@@ -181,9 +212,9 @@ export default function BuyBox({ p }: { p: Product }) {
                   setCopied(c.code);
                   setTimeout(() => setCopied(null), 1500);
                 }}
-                className="flex items-center gap-1 rounded-md border border-dashed border-kanak px-2 py-1 text-xs font-bold text-kanak-dark"
+                className={`flex items-center gap-1 rounded-md border border-dashed px-2 py-1 text-xs font-bold transition ${copied === c.code ? "border-jade bg-jade text-white" : "border-kanak bg-white/70 text-kanak-dark hover:bg-white"}`}
               >
-                {copied === c.code ? <Check size={12} /> : <Copy size={12} />} {c.code}
+                {copied === c.code ? <Check size={12} /> : <Copy size={12} />} {copied === c.code ? "Copied!" : c.code}
               </button>
             </div>
           ))}
@@ -193,15 +224,17 @@ export default function BuyBox({ p }: { p: Product }) {
       {/* USPs */}
       <div className="mt-6 grid grid-cols-4 gap-2 border-y border-line py-5 text-center">
         {[
-          [BadgeCheck, "925 Hallmarked"],
-          [Gem, "Certified Stones"],
-          [ShieldCheck, "1-Year Warranty"],
-          [RefreshCcw, "30-Day Returns"],
-        ].map(([Icon, l]) => {
+          [BadgeCheck, "925 Hallmarked", "from-kanak to-kanak-dark"],
+          [Gem, "Certified Stones", "from-amethyst to-sapphire"],
+          [ShieldCheck, "1-Year Warranty", "from-jade to-topaz"],
+          [RefreshCcw, "30-Day Returns", "from-ruby to-rose"],
+        ].map(([Icon, l, c]) => {
           const I = Icon as typeof BadgeCheck;
           return (
-            <div key={l as string} className="flex flex-col items-center gap-1.5">
-              <I size={22} className="text-kanak-dark" />
+            <div key={l as string} className="group flex flex-col items-center gap-1.5">
+              <span className={`flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-md transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110 ${c as string}`}>
+                <I size={20} />
+              </span>
               <span className="text-[11px] font-medium leading-tight">{l as string}</span>
             </div>
           );
@@ -225,8 +258,16 @@ export default function BuyBox({ p }: { p: Product }) {
           <span className="text-base font-bold">{inr(p.price)}</span>
           <span className="text-[11px] text-muted line-through">{inr(p.mrp)}</span>
         </div>
-        <button onClick={() => doAdd(false)} className="btn-primary flex-[2] py-3 text-sm">
-          Add to Cart
+        <button onClick={() => doAdd(false)} className={`flex flex-[2] items-center justify-center gap-2 rounded-lg py-3 text-sm font-semibold text-white transition ${added ? "bg-gradient-to-r from-jade to-emerald" : "bg-gradient-to-r from-ink to-amethyst"}`}>
+          {added ? (
+            <>
+              <Check size={16} /> Added
+            </>
+          ) : (
+            <>
+              <ShoppingBag size={16} /> Add to Cart
+            </>
+          )}
         </button>
       </div>
 

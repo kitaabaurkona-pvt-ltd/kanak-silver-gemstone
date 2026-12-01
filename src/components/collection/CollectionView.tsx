@@ -4,7 +4,9 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import type { Product } from "@/lib/types";
+import Link from "next/link";
 import ProductCard from "@/components/product/ProductCard";
+import Reveal from "@/components/ui/Reveal";
 
 const PRICE_RANGES = [
   { label: "Under ₹999", value: "0-999" },
@@ -130,7 +132,7 @@ export default function CollectionView({ products }: { products: Product[] }) {
             <button
               key={v}
               onClick={() => toggle("type", v)}
-              className={`shrink-0 rounded-full border px-4 py-1.5 text-sm transition ${selected("type").includes(v) ? "border-ink bg-ink text-white" : "border-line hover:border-ink"}`}
+              className={`shrink-0 rounded-full border px-4 py-1.5 text-sm transition ${selected("type").includes(v) ? "border-transparent bg-gradient-to-r from-ink to-amethyst text-white shadow-md" : "border-line bg-white hover:-translate-y-0.5 hover:border-kanak hover:text-kanak-dark hover:shadow-sm"}`}
             >
               {TYPE_LABEL[v] ?? v}
             </button>
@@ -188,7 +190,7 @@ export default function CollectionView({ products }: { products: Product[] }) {
           {active.length > 0 && (
             <div className="mb-5 flex flex-wrap gap-2">
               {active.map((a) => (
-                <button key={a.k + a.v} onClick={() => toggle(a.k, a.v)} className="flex items-center gap-1.5 rounded-full bg-sand px-3 py-1 text-xs font-medium">
+                <button key={a.k + a.v} onClick={() => toggle(a.k, a.v)} className="flex animate-pop items-center gap-1.5 rounded-full bg-gradient-to-r from-lilac to-sky px-3 py-1 text-xs font-semibold text-amethyst ring-1 ring-amethyst/20 hover:ring-amethyst/50">
                   {a.label} <X size={12} />
                 </button>
               ))}
@@ -203,10 +205,15 @@ export default function CollectionView({ products }: { products: Product[] }) {
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 xl:grid-cols-4">
-                {filtered.slice(0, limit).map((p, i) => (
-                  <ProductCard key={p.id} p={p} priority={i < 4} />
-                ))}
+              <div className="grid grid-flow-row-dense grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 xl:grid-cols-4">
+                {filtered.slice(0, limit).flatMap((p, i) => {
+                  const card = (
+                    <Reveal key={p.id} delay={(i % 4) * 70}>
+                      <ProductCard p={p} priority={i < 4} />
+                    </Reveal>
+                  );
+                  return i === 6 && filtered.length > 10 ? [card, <PromoTile key="promo" />] : [card];
+                })}
               </div>
               {filtered.length > limit && (
                 <div className="mt-12 flex flex-col items-center gap-3">
@@ -214,9 +221,9 @@ export default function CollectionView({ products }: { products: Product[] }) {
                     Showing {limit} of {filtered.length}
                   </p>
                   <div className="h-1 w-48 overflow-hidden rounded-full bg-line">
-                    <div className="h-full bg-ink" style={{ width: `${(limit / filtered.length) * 100}%` }} />
+                    <div className="h-full rounded-full bg-gradient-to-r from-kanak to-ruby transition-[width] duration-500" style={{ width: `${(limit / filtered.length) * 100}%` }} />
                   </div>
-                  <button onClick={() => setLimit(limit + PAGE)} className="btn-outline mt-2">
+                  <button onClick={() => setLimit(limit + PAGE)} className="shine btn-outline mt-2 hover:border-transparent hover:bg-gradient-to-r hover:from-ink hover:to-amethyst">
                     Load more
                   </button>
                 </div>
@@ -268,9 +275,32 @@ function FilterGroup({ title, children }: { title: string; children: React.React
 function Check({ label, checked, onChange, count }: { label: string; checked: boolean; onChange: () => void; count?: number }) {
   return (
     <label className="flex cursor-pointer items-center gap-2.5 py-0.5 text-sm text-ink/80 hover:text-ink">
-      <input type="checkbox" checked={checked} onChange={onChange} className="h-4 w-4 accent-[#1b1f3b]" />
+      <input type="checkbox" checked={checked} onChange={onChange} className="h-4 w-4 accent-[#6b3fa0]" />
       <span className="flex-1">{label}</span>
       {count !== undefined && <span className="text-xs text-muted">{count}</span>}
     </label>
+  );
+}
+
+/** Colourful offer card that sits inside the product grid (like a magazine ad). */
+function PromoTile() {
+  return (
+    <Reveal dir="zoom" className="col-span-2">
+      <Link
+        href="/collections/bestsellers"
+        className="shine relative flex h-full min-h-56 flex-col justify-center overflow-hidden rounded-xl bg-[linear-gradient(120deg,#6B3FA0,#9B1B3A_55%,#B8893B)] p-6 text-white md:p-8"
+      >
+        <svg className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 animate-spin-slow opacity-25" viewBox="0 0 200 200" aria-hidden>
+          <circle cx="100" cy="100" r="96" fill="none" stroke="#fff" strokeWidth="0.6" strokeDasharray="2 6" />
+          <circle cx="100" cy="100" r="64" fill="none" stroke="#fff" strokeWidth="0.4" />
+        </svg>
+        <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-white/80">✦ First order offer</p>
+        <p className="mt-2 font-display text-4xl font-semibold leading-tight md:text-5xl">Flat 15% off</p>
+        <p className="mt-2 max-w-xs text-sm text-white/85">
+          Use code <b className="rounded bg-white/20 px-1.5 py-0.5 tracking-wider">KANAK15</b> at checkout. Free gift box on every order.
+        </p>
+        <span className="mt-5 inline-flex w-fit items-center gap-1 rounded-full bg-white px-4 py-2 text-xs font-bold text-ink">Shop bestsellers →</span>
+      </Link>
+    </Reveal>
   );
 }
