@@ -13,7 +13,7 @@ import ProductArt from "@/components/product/ProductArt";
 
 function CountBadge({ n }: { n: number }) {
   if (!n) return null;
-  return <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-kanak px-1 text-[10px] font-bold text-white">{n}</span>;
+  return <span key={n} className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] animate-pop items-center justify-center rounded-full bg-gradient-to-br from-kanak to-ruby px-1 text-[10px] font-bold text-white shadow">{n}</span>;
 }
 
 export default function Header() {
@@ -93,7 +93,7 @@ export default function Header() {
             <li key={item.label} onMouseEnter={() => setActive(item.columns ? i : null)}>
               <Link
                 href={item.href}
-                className={`flex items-center gap-1 px-4 py-3 text-[13px] font-semibold uppercase tracking-[0.08em] transition-colors hover:text-kanak-dark ${active === i ? "text-kanak-dark" : ""}`}
+                className={`relative flex items-center gap-1 px-4 py-3 text-[13px] font-semibold uppercase tracking-[0.08em] transition-colors after:absolute after:inset-x-4 after:bottom-1.5 after:h-0.5 after:origin-left after:scale-x-0 after:bg-gradient-to-r after:from-kanak after:to-ruby after:transition-transform hover:text-kanak-dark hover:after:scale-x-100 ${active === i ? "text-kanak-dark after:scale-x-100" : ""}`}
               >
                 {item.label}
                 {item.columns && <ChevronDown size={14} className={`transition-transform ${active === i ? "rotate-180" : ""}`} />}
@@ -101,13 +101,13 @@ export default function Header() {
             </li>
           ))}
           <li>
-            <Link href="/pages/gift-cards" className="ml-2 rounded-full bg-blush px-3 py-1 text-[12px] font-bold uppercase tracking-wider text-rose">
+            <Link href="/pages/gift-cards" className="shine ml-2 rounded-full bg-gradient-to-r from-ruby via-amethyst to-sapphire bg-[length:200%_auto] px-3 py-1 text-[12px] font-bold uppercase tracking-wider text-white animate-gradient">
               Gift Cards
             </Link>
           </li>
         </ul>
         {active !== null && NAV[active].columns && (
-          <div className="absolute left-0 right-0 top-full border-t border-line bg-white shadow-xl">
+          <div className="absolute left-0 right-0 top-full animate-fade-up border-t border-line bg-white shadow-xl">
             <div className="container-k grid grid-cols-[1fr_auto] gap-10 py-8">
               <div className="grid grid-cols-4 gap-8">
                 {NAV[active].columns!.map((col) => (

@@ -1,42 +1,59 @@
-"use client";
-
 import Link from "next/link";
-import { useRef } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Product } from "@/lib/types";
 import ProductCard from "./ProductCard";
+import Slider from "@/components/ui/Slider";
+import Reveal from "@/components/ui/Reveal";
 
-export default function ProductRail({ title, subtitle, products, href }: { title: string; subtitle?: string; products: Product[]; href?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const scroll = (d: number) => ref.current?.scrollBy({ left: d * ref.current.clientWidth * 0.8, behavior: "smooth" });
+const TONES = {
+  plain: "",
+  blush: "bg-gradient-to-b from-blush/70 to-white",
+  lilac: "bg-gradient-to-b from-lilac to-white",
+  mint: "bg-gradient-to-b from-mint to-white",
+  sky: "bg-gradient-to-b from-sky to-white",
+  butter: "bg-gradient-to-b from-butter to-white",
+};
+
+export default function ProductRail({
+  title,
+  subtitle,
+  eyebrow,
+  products,
+  href,
+  tone = "plain",
+  autoplay = 0,
+}: {
+  title: string;
+  subtitle?: string;
+  eyebrow?: string;
+  products: Product[];
+  href?: string;
+  tone?: keyof typeof TONES;
+  autoplay?: number;
+}) {
   if (!products.length) return null;
   return (
-    <section className="container-k py-10 md:py-14">
-      <div className="mb-6 flex items-end justify-between gap-4">
-        <div>
-          <h2 className="section-title">{title}</h2>
-          {subtitle && <p className="mt-1.5 text-sm text-muted">{subtitle}</p>}
-        </div>
-        <div className="flex items-center gap-2">
+    <section className={`py-10 md:py-14 ${TONES[tone]}`}>
+      <div className="container-k">
+        <Reveal className="mb-7 flex items-end justify-between gap-4">
+          <div>
+            {eyebrow && <p className="mb-2 text-xs font-bold uppercase tracking-[0.3em] text-kanak-dark">✦ {eyebrow}</p>}
+            <h2 className="section-title">{title}</h2>
+            {subtitle && <p className="mt-1.5 text-sm text-muted">{subtitle}</p>}
+          </div>
           {href && (
-            <Link href={href} className="mr-2 text-sm font-semibold underline underline-offset-4 hover:text-kanak-dark">
-              View all
+            <Link href={href} className="group flex shrink-0 items-center gap-1 text-sm font-semibold">
+              <span className="underline decoration-kanak decoration-2 underline-offset-4 transition group-hover:text-kanak-dark">View all</span>
+              <span className="transition-transform group-hover:translate-x-1">→</span>
             </Link>
           )}
-          <button onClick={() => scroll(-1)} className="hidden h-9 w-9 items-center justify-center rounded-full border border-line hover:border-ink md:flex" aria-label="Scroll left">
-            <ChevronLeft size={18} />
-          </button>
-          <button onClick={() => scroll(1)} className="hidden h-9 w-9 items-center justify-center rounded-full border border-line hover:border-ink md:flex" aria-label="Scroll right">
-            <ChevronRight size={18} />
-          </button>
-        </div>
-      </div>
-      <div ref={ref} className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 md:mx-0 md:gap-5 md:px-0">
-        {products.map((p) => (
-          <div key={p.id} className="w-[46%] shrink-0 snap-start sm:w-[31%] lg:w-[23%] xl:w-[19%]">
-            <ProductCard p={p} />
-          </div>
-        ))}
+        </Reveal>
+        <Reveal delay={120}>
+          <Slider itemClass="w-[46%] sm:w-[31%] lg:w-[23%] xl:w-[19%]" autoplay={autoplay} label={title}>
+            {products.map((p) => (
+              <ProductCard key={p.id} p={p} />
+            ))}
+          </Slider>
+        </Reveal>
       </div>
     </section>
   );

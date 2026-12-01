@@ -4,7 +4,9 @@ import {
   CollectionsGrid,
   GiftingTiles,
   HimHerBanners,
+  MarqueeStrip,
   OccasionTiles,
+  OfferSlider,
   PromoBanners,
   ShopByGemstone,
   StoreBanner,
@@ -26,21 +28,23 @@ export default async function Home() {
   return (
     <>
       <HeroCarousel />
-      <USPStrip />
+      <MarqueeStrip />
       <CategoryCircles />
-      <ProductRail title="Bestsellers" subtitle="Our most-loved pieces, reordered again and again" products={best} href="/collections/bestsellers" />
+      <ProductRail eyebrow="Most loved" title="Bestsellers" subtitle="Our most-loved pieces, reordered again and again" products={best} href="/collections/bestsellers" />
+      <OfferSlider />
       <GiftingTiles />
       <CollectionsGrid />
+      <ProductRail eyebrow="Just landed" title="Fresh Drops" subtitle="New from the Kanak studio this month" products={fresh} href="/collections/new-arrivals" tone="sky" autoplay={5000} />
       <ShopByGemstone />
-      <ProductRail title="Fresh Drops" subtitle="Just landed from the Kanak studio" products={fresh} href="/collections/new-arrivals" />
       <OccasionTiles />
       <HimHerBanners />
-      <ProductRail title="Natural Gemstone Favourites" subtitle="Certified stones, hand-set in 925 silver" products={gems} href="/collections/gemstone" />
+      <ProductRail eyebrow="Certified stones" title="Natural Gemstone Favourites" subtitle="Hand-set in 925 sterling silver" products={gems} href="/collections/gemstone" tone="mint" />
       <PromoBanners />
-      <ProductRail title="Most Gifted Under ₹1,999" products={under} href="/collections/under-1999" />
+      <ProductRail eyebrow="Gift-ready" title="Most Gifted Under ₹1,999" products={under} href="/collections/under-1999" tone="blush" autoplay={5500} />
       <Testimonials />
-      <ProductRail title="Men's Silver" subtitle="Chains, signets and bracelets with weight" products={men} href="/collections/men" />
+      <ProductRail eyebrow="For him" title="Men's Silver" subtitle="Chains, signets and bracelets with weight" products={men} href="/collections/men" />
       <StoreBanner />
+      <USPStrip />
       <RecentlyViewed />
     </>
   );

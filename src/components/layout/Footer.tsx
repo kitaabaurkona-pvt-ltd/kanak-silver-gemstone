@@ -54,7 +54,8 @@ const COLS = [
 
 export default function Footer() {
   return (
-    <footer className="mt-20 bg-ink text-white">
+    <footer className="relative mt-20 bg-[radial-gradient(120%_80%_at_0%_0%,#3B2A6B_0%,#1B1F3B_45%,#0F1228_100%)] text-white">
+      <div className="h-1 animate-gradient bg-gradient-to-r from-kanak via-ruby via-40% to-sapphire bg-[length:200%_auto]" />
       <div className="border-b border-white/10">
         <div className="container-k grid items-center gap-6 py-10 md:grid-cols-2">
           <div>

@@ -15,11 +15,31 @@
   --color-line: #e8e1d7;
   --color-muted: #6b6a75;
 
+  /* Jewel tones */
+  --color-ruby: #9b1b3a;
+  --color-sapphire: #1e3f8a;
+  --color-amethyst: #6b3fa0;
+  --color-jade: #0f6b4f;
+  --color-topaz: #2f8fc4;
+  --color-peach: #fbe3d6;
+  --color-lilac: #eee6f8;
+  --color-mint: #e2f3ec;
+  --color-sky: #e3eefa;
+  --color-butter: #fbf1d8;
+
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-cormorant), ui-serif, Georgia, serif;
 
   --animate-marquee: marquee 40s linear infinite;
   --animate-fade-up: fade-up 0.5s ease-out both;
+  --animate-float: float 5s ease-in-out infinite;
+  --animate-float-slow: float 8s ease-in-out infinite;
+  --animate-kenburns: kenburns 9s ease-out both;
+  --animate-pop: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  --animate-twinkle: twinkle 2.6s ease-in-out infinite;
+  --animate-spin-slow: spin 30s linear infinite;
+  --animate-gradient: gradient-pan 10s ease infinite;
+  --animate-progress: progress linear forwards;
 
   @keyframes marquee {
     from { transform: translateX(0); }
@@ -28,6 +48,112 @@
   @keyframes fade-up {
     from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-12px) rotate(2deg); }
+  }
+  @keyframes kenburns {
+    from { transform: scale(1.12) rotate(-2deg); }
+    to { transform: scale(1) rotate(0deg); }
+  }
+  @keyframes pop {
+    0% { transform: scale(0.4); }
+    100% { transform: scale(1); }
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(0.6) rotate(0deg); }
+    50% { opacity: 1; transform: scale(1) rotate(45deg); }
+  }
+  @keyframes gradient-pan {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  @keyframes progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+}
+
+/* Scroll reveal (see components/ui/Reveal.tsx) */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal[data-dir="left"] { transform: translateX(-36px); }
+.reveal[data-dir="right"] { transform: translateX(36px); }
+.reveal[data-dir="zoom"] { transform: scale(0.94); }
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Hero slide text entrance */
+.slide-in > * {
+  opacity: 0;
+  transform: translateY(22px);
+  animation: fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+.slide-in > *:nth-child(1) { animation-delay: 0.1s; }
+.slide-in > *:nth-child(2) { animation-delay: 0.22s; }
+.slide-in > *:nth-child(3) { animation-delay: 0.34s; }
+.slide-in > *:nth-child(4) { animation-delay: 0.46s; }
+
+.text-gradient-gold {
+  background: linear-gradient(100deg, #f5dea6 0%, #d4a756 35%, #fff2cc 50%, #b8893b 70%, #f1d391 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradient-pan 6s ease infinite;
+}
+.text-gradient-jewel {
+  background: linear-gradient(100deg, #9b1b3a, #6b3fa0 40%, #1e3f8a 70%, #0f6b4f);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Shine sweep for gold buttons and promo cards */
+.shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.shine::after {
+  content: "";
+  position: absolute;
+  inset: -50% auto -50% -60%;
+  width: 40%;
+  transform: rotate(20deg) translateX(-200%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent);
+  transition: transform 0.9s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+.shine:hover::after {
+  transform: rotate(20deg) translateX(520%);
+}
+
+.card-lift {
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s;
+}
+.card-lift:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 40px -18px rgb(27 31 59 / 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .reveal, .slide-in > * {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 

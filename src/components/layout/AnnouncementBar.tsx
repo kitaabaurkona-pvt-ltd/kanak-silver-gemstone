@@ -13,7 +13,7 @@ export default function AnnouncementBar() {
   }, []);
   const a = ANNOUNCEMENTS[i];
   return (
-    <div className="bg-ink text-white">
+    <div className="animate-gradient bg-gradient-to-r from-ink via-amethyst to-ink bg-[length:200%_auto] text-white">
       <div className="container-k flex h-9 items-center justify-between text-xs sm:text-[13px]">
         <button aria-label="Previous announcement" onClick={() => setI((i - 1 + ANNOUNCEMENTS.length) % ANNOUNCEMENTS.length)} className="p-1 opacity-70 hover:opacity-100">
           <ChevronLeft size={14} />
