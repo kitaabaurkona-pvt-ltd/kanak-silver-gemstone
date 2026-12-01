@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { createSupabaseBrowser } from "@/lib/supabase/client";
 import { LogoMark } from "@/components/layout/Logo";
+import { STATIC_PREVIEW } from "@/lib/preview";
 
 type Mode = "login" | "signup" | "reset";
 
@@ -21,6 +22,8 @@ export default function AuthForm({ mode }: { mode: Mode }) {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
   const origin = typeof window !== "undefined" ? window.location.origin : "";
+  // Static preview has no /auth/callback route; the browser client exchanges the code on /account instead.
+  const callback = (to: string) => (STATIC_PREVIEW ? `${origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${to}` : `${origin}/auth/callback?next=${encodeURIComponent(to)}`);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,7 +41,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
       const { data, error } = await sb.auth.signUp({
         email: form.email,
         password: form.password,
-        options: { data: { full_name: form.name, phone: form.phone }, emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}` },
+        options: { data: { full_name: form.name, phone: form.phone }, emailRedirectTo: callback(next) },
       });
       if (error) setMsg({ ok: false, text: error.message });
       else if (data.session) {
@@ -46,7 +49,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
         router.refresh();
       } else setMsg({ ok: true, text: "Almost there! Check your inbox to confirm your email address." });
     } else {
-      const { error } = await sb.auth.resetPasswordForEmail(form.email, { redirectTo: `${origin}/auth/callback?next=/account/update-password` });
+      const { error } = await sb.auth.resetPasswordForEmail(form.email, { redirectTo: callback("/account/update-password") });
       setMsg(error ? { ok: false, text: error.message } : { ok: true, text: "If an account exists, a reset link is on its way to your inbox." });
     }
     setBusy(false);
@@ -54,7 +57,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
 
   const google = async () => {
     if (!sb) return setMsg({ ok: false, text: "Login isn't connected yet. Add your Supabase keys to .env.local to enable accounts." });
-    await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}` } });
+    await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: callback(next) } });
   };
 
   const title = mode === "login" ? "Welcome back" : mode === "signup" ? "Create your account" : "Reset your password";

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Search, TrendingUp, X } from "lucide-react";
 import { SEARCH_CHIPS } from "@/lib/site";
 import { inr } from "@/lib/format";
+import { loadSearchResults } from "@/lib/preview";
 import ProductImage from "@/components/product/ProductImage";
 import type { Category, Metal, Motif } from "@/lib/types";
 
@@ -28,16 +29,17 @@ export default function SearchBox({ onDone, autoFocus = false }: { onDone?: () =
 
   useEffect(() => {
     if (q.trim().length < 2) return;
-    const ctrl = new AbortController();
+    let cancelled = false;
     const t = setTimeout(() => {
-      fetch(`/api/search?q=${encodeURIComponent(q)}`, { signal: ctrl.signal })
-        .then((r) => r.json())
-        .then(setHits)
+      loadSearchResults(q)
+        .then((r: Hit[]) => {
+          if (!cancelled) setHits(r.slice(0, 6));
+        })
         .catch(() => {});
     }, 180);
     return () => {
+      cancelled = true;
       clearTimeout(t);
-      ctrl.abort();
     };
   }, [q]);
 

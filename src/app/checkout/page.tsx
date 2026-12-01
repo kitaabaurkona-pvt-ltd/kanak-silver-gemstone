@@ -8,7 +8,9 @@ import OrderSummary from "@/components/cart/OrderSummary";
 import ProductImage from "@/components/product/ProductImage";
 import { inr } from "@/lib/format";
 import { createSupabaseBrowser } from "@/lib/supabase/client";
-import { useHydrated, useShop } from "@/store/shop";
+import { STATIC_PREVIEW } from "@/lib/preview";
+import { SITE } from "@/lib/site";
+import { totals, useHydrated, useShop } from "@/store/shop";
 
 const STATES = ["Andhra Pradesh", "Assam", "Bihar", "Chandigarh", "Chhattisgarh", "Delhi", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jammu & Kashmir", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Odisha", "Puducherry", "Punjab", "Rajasthan", "Tamil Nadu", "Telangana", "Uttar Pradesh", "Uttarakhand", "West Bengal"];
 
@@ -58,6 +60,15 @@ export default function CheckoutPage() {
     e.preventDefault();
     setError("");
     setBusy(true);
+    if (STATIC_PREVIEW) {
+      // Static preview has no server: build a demo order in the browser.
+      const t = totals(lines, coupon, giftWrap, SITE.freeShippingAbove);
+      const demo = { orderNumber: `DEMO${Date.now().toString(36).toUpperCase()}`, total: t.total, payment_method: payment, email: form.email, shipping_address: { name: form.name, line1: form.line1, city: form.city, state: form.state, pincode } };
+      sessionStorage.setItem("kanak-last-order", JSON.stringify({ ...demo, lines }));
+      clear();
+      router.push(`/order-confirmed?order=${demo.orderNumber}`);
+      return;
+    }
     try {
       const res = await fetch("/api/orders", {
         method: "POST",

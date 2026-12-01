@@ -54,6 +54,8 @@ curl -X POST https://YOUR_DOMAIN/api/revalidate -H "x-revalidate-secret: $REVALI
 
 **Vercel (recommended):** push to GitHub → import the repo at vercel.com/new → add the env vars → deploy. Add your domain under Project → Domains.
 
+**GitHub Pages (static preview):** every push to `main` runs `.github/workflows/pages.yml`, which builds a static copy with `scripts/build-pages.mjs`. GitHub Pages has no server, so in this preview search runs in the browser, checkout makes a demo order, and API routes and the auth callback are left out. Build it locally with `BASE_PATH=/kanak-silver-gemstone node scripts/build-pages.mjs` (output in `out/`).
+
 **Hostinger:** use a Node.js hosting plan (VPS or Cloud with Node), run `npm run build && npm start` behind their proxy. Shared/static hosting won't work, because auth, checkout and the API routes need a server.
 
 ## Before going live

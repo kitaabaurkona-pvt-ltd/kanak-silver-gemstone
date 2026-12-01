@@ -4,6 +4,7 @@ import { PRODUCTS, GEM_COLORS } from "@/lib/data/products";
 import { COLLECTIONS, getCollectionDef } from "@/lib/data/collections";
 import type { Gemstone, Product } from "@/lib/types";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { filterProducts } from "@/lib/search";
 
 /**
  * Catalogue access layer.
@@ -109,13 +110,7 @@ export async function getRelated(p: Product, limit = 10) {
 }
 
 export async function searchProducts(q: string) {
-  const all = await getAllProducts();
-  const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
-  if (!terms.length) return [];
-  return all.filter((p) => {
-    const hay = `${p.name} ${p.category} ${p.style} ${p.metal} ${p.gemstone} ${p.themes.join(" ")} ${p.occasions.join(" ")} ${p.gender}`.toLowerCase();
-    return terms.every((t) => hay.includes(t.replace(/s$/, "")));
-  });
+  return filterProducts(await getAllProducts(), q);
 }
 
 export { COLLECTIONS };

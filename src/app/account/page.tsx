@@ -1,14 +1,14 @@
-import type { Metadata } from "next";
+"use client";
+
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import type { User as SbUser } from "@supabase/supabase-js";
 import { Heart, LogOut, MapPin, Package, User } from "lucide-react";
-import { createSupabaseServer } from "@/lib/supabase/server";
+import { createSupabaseBrowser } from "@/lib/supabase/client";
 import { inr } from "@/lib/format";
 import AddressBook from "@/components/account/AddressBook";
 import ProfileForm from "@/components/account/ProfileForm";
-
-export const metadata: Metadata = { title: "My Account" };
 
 type Order = { id: string; order_number: string; status: string; total: number; created_at: string; order_items: { name: string; qty: number; size: string | null }[] };
 
@@ -20,15 +20,42 @@ const STATUS: Record<string, string> = {
   cancelled: "bg-rose/10 text-rose",
 };
 
-async function Dashboard({ searchParams }: { searchParams: PageProps<"/account">["searchParams"] }) {
-  const tab = String((await searchParams).tab ?? "orders");
-  const supabase = await createSupabaseServer();
-  if (!supabase) {
+const TABS = [
+  { id: "orders", label: "My Orders", icon: Package },
+  { id: "addresses", label: "Addresses", icon: MapPin },
+  { id: "profile", label: "Profile", icon: User },
+];
+
+/** Runs in the browser (Supabase session + row-level security), so it works on any host, including static previews. */
+function Dashboard() {
+  const router = useRouter();
+  const tab = useSearchParams().get("tab") ?? "orders";
+  const [sb] = useState(() => createSupabaseBrowser());
+  const [user, setUser] = useState<SbUser | null | undefined>(undefined);
+  const [orders, setOrders] = useState<Order[] | null>(null);
+
+  useEffect(() => {
+    if (!sb) return;
+    sb.auth.getUser().then(({ data }) => {
+      if (!data.user) router.replace("/account/login?next=/account");
+      setUser(data.user);
+    });
+  }, [sb, router]);
+
+  useEffect(() => {
+    if (!sb || !user || tab !== "orders") return;
+    sb.from("orders")
+      .select("id, order_number, status, total, created_at, order_items(name, qty, size)")
+      .order("created_at", { ascending: false })
+      .then(({ data }) => setOrders((data as Order[]) ?? []));
+  }, [sb, user, tab]);
+
+  if (!sb) {
     return (
       <div className="container-k flex min-h-[50vh] flex-col items-center justify-center gap-4 text-center">
         <User size={48} className="text-kanak" />
         <h1 className="font-display text-4xl font-semibold">My Account</h1>
-        <p className="max-w-md text-sm text-muted">Accounts go live once Supabase is connected. Add your project keys to <code>.env.local</code> and redeploy.</p>
+        <p className="max-w-md text-sm text-muted">Accounts go live once Supabase is connected. This preview runs without a backend.</p>
         <div className="flex gap-3">
           <Link href="/account/login" className="btn-primary">Log in</Link>
           <Link href="/account/signup" className="btn-outline">Sign up</Link>
@@ -36,23 +63,9 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/account">
       </div>
     );
   }
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/account/login?next=/account");
+  if (!user) return <div className="min-h-[60vh]" />;
 
   const name = (user.user_metadata?.full_name as string) || user.email?.split("@")[0];
-  let orders: Order[] = [];
-  if (tab === "orders") {
-    const { data } = await supabase.from("orders").select("id, order_number, status, total, created_at, order_items(name, qty, size)").order("created_at", { ascending: false });
-    orders = (data as Order[]) ?? [];
-  }
-
-  const tabs = [
-    { id: "orders", label: "My Orders", icon: Package },
-    { id: "addresses", label: "Addresses", icon: MapPin },
-    { id: "profile", label: "Profile", icon: User },
-  ];
 
   return (
     <div className="container-k py-8">
@@ -63,7 +76,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/account">
       </div>
       <div className="grid gap-8 md:grid-cols-[240px_1fr]">
         <nav className="flex gap-2 overflow-x-auto md:flex-col" aria-label="Account sections">
-          {tabs.map((t) => (
+          {TABS.map((t) => (
             <Link key={t.id} href={`/account?tab=${t.id}`} className={`flex shrink-0 items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold ${tab === t.id ? "bg-ink text-white" : "hover:bg-ivory"}`}>
               <t.icon size={18} /> {t.label}
             </Link>
@@ -71,15 +84,22 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/account">
           <Link href="/wishlist" className="flex shrink-0 items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold hover:bg-ivory">
             <Heart size={18} /> Wishlist
           </Link>
-          <form action="/auth/signout" method="post">
-            <button className="flex w-full shrink-0 items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold text-rose hover:bg-rose/5">
-              <LogOut size={18} /> Log out
-            </button>
-          </form>
+          <button
+            onClick={async () => {
+              await sb.auth.signOut();
+              router.push("/");
+              router.refresh();
+            }}
+            className="flex shrink-0 items-center gap-3 rounded-lg px-4 py-3 text-left text-sm font-semibold text-rose hover:bg-rose/5"
+          >
+            <LogOut size={18} /> Log out
+          </button>
         </nav>
         <div>
           {tab === "orders" &&
-            (orders.length === 0 ? (
+            (orders === null ? (
+              <div className="h-40 animate-pulse rounded-2xl bg-ivory" />
+            ) : orders.length === 0 ? (
               <div className="rounded-2xl bg-ivory py-16 text-center">
                 <Package size={40} className="mx-auto text-kanak" />
                 <p className="mt-3 font-display text-2xl">No orders yet</p>
@@ -116,10 +136,10 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/account">
   );
 }
 
-export default function AccountPage(props: PageProps<"/account">) {
+export default function AccountPage() {
   return (
     <Suspense fallback={<div className="min-h-[60vh]" />}>
-      <Dashboard searchParams={props.searchParams} />
+      <Dashboard />
     </Suspense>
   );
 }
